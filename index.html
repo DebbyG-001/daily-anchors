@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Seyi's Daily Anchors</title>
+<meta name="theme-color" content="#1D2233" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Anchors" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #1D2233; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding: 24px 16px 60px;
+    min-height: 100vh;
+  }
+  .container { max-width: 480px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+  .eyebrow { color: #7A8B6F; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
+  h1 { font-family: Georgia, 'Times New Roman', serif; color: #F7F0E3; font-size: 26px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+  .icon-btn {
+    background: rgba(247,240,227,0.08); border: 1px solid rgba(247,240,227,0.15);
+    border-radius: 10px; width: 38px; height: 38px; display: flex; align-items: center;
+    justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .week-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; }
+  .nav-arrow { background: transparent; border: none; cursor: pointer; padding: 4px; display: flex; }
+  .nav-arrow svg { width: 16px; height: 16px; }
+  .week-label { color: #B9BFD4; font-size: 13px; font-weight: 500; min-width: 120px; text-align: center; }
+  .week-strip { display: flex; justify-content: space-between; background: rgba(247,240,227,0.04); border-radius: 14px; padding: 14px 10px; margin-bottom: 24px; }
+  .week-dot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .week-dot-label { color: #8A91AC; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; }
+  .week-dot-circle {
+    width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #4A5270;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .week-dot-count { font-size: 10px; font-weight: 700; color: #1D2233; }
+  .days-list { display: flex; flex-direction: column; gap: 14px; }
+  .day-card { background: #F7F0E3; border-radius: 16px; padding: 18px 18px 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+  .day-card.today { box-shadow: 0 0 0 2px #C9A15A, 0 4px 16px rgba(201,161,90,0.25); }
+  .day-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .day-name { font-family: Georgia, 'Times New Roman', serif; font-size: 17px; font-weight: 600; color: #1D2233; }
+  .day-date { font-size: 12px; color: #8A7E68; margin-top: 1px; }
+  .today-badge { background: #C9A15A; color: #1D2233; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 20px; padding: 3px 9px; }
+  .weekly-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .weekly-tag { background: rgba(29,34,51,0.08); color: #4A4436; font-size: 11px; font-weight: 600; border-radius: 8px; padding: 4px 8px; }
+  .checklist { display: flex; flex-direction: column; gap: 2px; }
+  .check-row {
+    display: flex; align-items: center; gap: 10px; background: transparent; border: none;
+    padding: 7px 2px; cursor: pointer; text-align: left; width: 100%; font-family: inherit;
+  }
+  .check-row:disabled { opacity: 0.5; }
+  .checkbox {
+    width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #C4B69C;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .checkbox.checked { background: #C9A15A; border-color: #C9A15A; }
+  .checkbox svg { width: 13px; height: 13px; display: none; }
+  .checkbox.checked svg { display: block; }
+  .check-label { font-size: 14px; color: #2B2A24; font-weight: 500; }
+  .check-label.done { color: #9C927D; text-decoration: line-through; }
+  .note-section { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(29,34,51,0.08); }
+  .note-chip-empty { background: transparent; border: none; color: #A99A7C; font-size: 12px; cursor: pointer; padding: 0; font-family: inherit; }
+  .note-chip-active { background: rgba(180,86,63,0.12); color: #B4563F; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; padding: 5px 10px; cursor: pointer; font-family: inherit; }
+  .note-options { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .note-option { background: rgba(29,34,51,0.06); border: 1px solid rgba(29,34,51,0.1); color: #4A4436; font-size: 11px; border-radius: 8px; padding: 5px 9px; cursor: pointer; font-family: inherit; }
+  .note-option.selected { background: #B4563F; color: #F7F0E3; border-color: #B4563F; }
+  .footer { margin-top: 22px; color: #6B7290; font-size: 12px; text-align: center; line-height: 1.5; padding: 0 12px; }
+  .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.55); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #262B42; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 20px 18px 24px; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .modal-title { font-family: Georgia, serif; color: #F7F0E3; font-size: 18px; margin: 0; }
+  .modal-close { background: rgba(247,240,227,0.08); border: none; border-radius: 8px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .modal-close svg { width: 18px; height: 18px; }
+  .modal-hint { color: #8A91AC; font-size: 12px; margin: 0 0 16px; line-height: 1.5; }
+  .modal-days { display: flex; flex-direction: column; gap: 14px; }
+  .modal-day-row { border-bottom: 1px solid rgba(247,240,227,0.08); padding-bottom: 12px; }
+  .modal-day-name { color: #F7F0E3; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .modal-tags-edit { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .modal-tag { background: #C9A15A; color: #1D2233; font-size: 11px; font-weight: 600; border-radius: 8px; padding: 5px 6px 5px 9px; display: flex; align-items: center; gap: 5px; }
+  .modal-tag-remove { background: rgba(29,34,51,0.15); border: none; border-radius: 50%; width: 15px; height: 15px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .modal-tag-remove svg { width: 10px; height: 10px; }
+  .modal-input { background: rgba(247,240,227,0.06); border: 1px solid rgba(247,240,227,0.15); border-radius: 8px; color: #F7F0E3; font-size: 11px; padding: 5px 9px; width: 70px; outline: none; font-family: inherit; }
+  .modal-save { margin-top: 20px; width: 100%; background: #C9A15A; color: #1D2233; border: none; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .install-banner {
+    display: none; background: rgba(201,161,90,0.12); border: 1px solid rgba(201,161,90,0.3);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; color: #F7F0E3; font-size: 12px; line-height: 1.5;
+  }
+  .install-banner.show { display: block; }
+  .install-banner b { color: #C9A15A; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="eyebrow">Second semester rhythm</div>
+      <h1>Seyi's Daily Anchors</h1>
+    </div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Edit weekly schedule">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#F7F0E3" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <div class="install-banner" id="installBanner">
+    <b>Tip:</b> Add this to your home screen — tap your browser menu (⋮ or Share) and choose "Add to Home Screen" for instant, offline access.
+  </div>
+
+  <div class="week-nav">
+    <button class="nav-arrow" id="prevWeek" aria-label="Previous week">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#C9A15A" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="week-label" id="weekLabel"></div>
+    <button class="nav-arrow" id="nextWeek" aria-label="Next week">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#C9A15A" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+
+  <div class="week-strip" id="weekStrip"></div>
+  <div class="days-list" id="daysList"></div>
+
+  <div class="footer">Class rep duty runs every day, unpredictable — it doesn't get a checkbox, just your awareness.</div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Edit weekly schedule</h2>
+      <button class="modal-close" id="modalClose"><svg viewBox="0 0 24 24" fill="none" stroke="#F7F0E3" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <p class="modal-hint">Tap a day to add or remove a commitment. Changes apply going forward.</p>
+    <div class="modal-days" id="modalDays"></div>
+    <button class="modal-save" id="modalSave">Save schedule</button>
+  </div>
+</div>
+
+<script>
+const DAILY_ITEMS = [
+  { id: "bible", label: "Bible" },
+  { id: "prayer", label: "Prayer" },
+  { id: "lecture", label: "Lecture reading" },
+  { id: "book", label: "Book chapter" },
+];
+const NOTE_REASONS = ["Class rep emergency", "Exam pressure", "Just tired", "Other"];
+const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const DAY_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DEFAULT_SCHEDULE = {0:[],1:["StackedHQ"],2:["StackedHQ"],3:["Girls Who Yap"],4:["JCI welfare check-in"],5:["Girls Who Yap"],6:["Girls Who Yap"]};
+
+let checkins = JSON.parse(localStorage.getItem("anchors_checkins") || "{}");
+let schedule = JSON.parse(localStorage.getItem("anchors_schedule") || JSON.stringify(DEFAULT_SCHEDULE));
+let scheduleDraft = null;
+let noteOpenFor = null;
+let weekStart = startOfWeek(new Date());
+const today = new Date();
+const todayKey = dateKey(today);
+
+function dateKey(d){ return d.toISOString().split("T")[0]; }
+function startOfWeek(d){ const date=new Date(d); date.setDate(date.getDate()-date.getDay()); date.setHours(0,0,0,0); return date; }
+function saveCheckins(){ localStorage.setItem("anchors_checkins", JSON.stringify(checkins)); }
+function saveSchedule(){ localStorage.setItem("anchors_schedule", JSON.stringify(schedule)); }
+function dayProgress(dKey){ const d=checkins[dKey]; if(!d) return 0; return DAILY_ITEMS.filter(it=>d.items && d.items[it.id]).length; }
+function isToday(d){ return dateKey(d)===todayKey; }
+function isFuture(d){ return dateKey(d) > todayKey; }
+
+function toggleItem(dKey, itemId){
+  const dayData = checkins[dKey] || { items:{}, note:null };
+  dayData.items = dayData.items || {};
+  dayData.items[itemId] = !dayData.items[itemId];
+  checkins[dKey] = dayData;
+  saveCheckins();
+  render();
+}
+function setNote(dKey, reason){
+  const dayData = checkins[dKey] || { items:{}, note:null };
+  dayData.note = dayData.note === reason ? null : reason;
+  checkins[dKey] = dayData;
+  saveCheckins();
+  noteOpenFor = null;
+  render();
+}
+
+function render(){
+  const weekDays = Array.from({length:7}, (_,i)=>{ const d=new Date(weekStart); d.setDate(d.getDate()+i); return d; });
+
+  document.getElementById("weekLabel").textContent =
+    weekDays[0].toLocaleDateString("en-GB",{day:"numeric",month:"short"}) + " – " +
+    weekDays[6].toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+
+  const strip = document.getElementById("weekStrip");
+  strip.innerHTML = "";
+  weekDays.forEach(d=>{
+    const dKey = dateKey(d);
+    const progress = dayProgress(dKey);
+    const hasNote = checkins[dKey] && checkins[dKey].note;
+    const dot = document.createElement("div");
+    dot.className = "week-dot";
+    dot.style.opacity = (isFuture(d) && !isToday(d)) ? "0.35" : "1";
+    const bg = progress===4 ? "#C9A15A" : (progress>0 ? "rgba(201,161,90,0.35)" : "transparent");
+    const border = hasNote ? "#B4563F" : "#4A5270";
+    dot.innerHTML = `
+      <div class="week-dot-label">${DAY_SHORT[d.getDay()]}</div>
+      <div class="week-dot-circle" style="background:${bg};border-color:${border}">
+        ${progress>0 ? `<span class="week-dot-count">${progress}</span>` : ""}
+      </div>`;
+    strip.appendChild(dot);
+  });
+
+  const list = document.getElementById("daysList");
+  list.innerHTML = "";
+  weekDays.forEach(d=>{
+    const dKey = dateKey(d);
+    const dayData = checkins[dKey] || { items:{}, note:null };
+    const dow = d.getDay();
+    const weeklyItems = schedule[dow] || [];
+    const future = isFuture(d) && !isToday(d);
+
+    const card = document.createElement("div");
+    card.className = "day-card" + (isToday(d) ? " today" : "");
+
+    let tagsHtml = "";
+    if (weeklyItems.length){
+      tagsHtml = `<div class="weekly-tags">${weeklyItems.map(w=>`<span class="weekly-tag">${w}</span>`).join("")}</div>`;
+    }
+
+    let checklistHtml = "";
+    DAILY_ITEMS.forEach(item=>{
+      const checked = !!(dayData.items && dayData.items[item.id]);
+      checklistHtml += `
+        <button class="check-row" data-day="${dKey}" data-item="${item.id}" ${future?"disabled":""} style="opacity:${future?0.5:1}">
+          <span class="checkbox ${checked?"checked":""}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1D2233" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
+          </span>
+          <span class="check-label ${checked?"done":""}">${item.label}</span>
+        </button>`;
+    });
+
+    let noteHtml = "";
+    if (dayData.note){
+      noteHtml = `<button class="note-chip-active" data-noteday="${dKey}">${dayData.note}</button>`;
+    } else {
+      noteHtml = `<button class="note-chip-empty" data-noteday="${dKey}" ${future?"disabled":""}>+ Note on today</button>`;
+    }
+    if (noteOpenFor === dKey){
+      noteHtml += `<div class="note-options">` + NOTE_REASONS.map(r=>
+        `<button class="note-option ${dayData.note===r?"selected":""}" data-setnote="${dKey}" data-reason="${r}">${r}</button>`
+      ).join("") + `</div>`;
+    }
+
+    card.innerHTML = `
+      <div class="day-card-header">
+        <div>
+          <div class="day-name">${DAY_NAMES[dow]}</div>
+          <div class="day-date">${d.toLocaleDateString("en-GB",{day:"numeric",month:"long"})}</div>
+        </div>
+        ${isToday(d) ? '<div class="today-badge">Today</div>' : ""}
+      </div>
+      ${tagsHtml}
+      <div class="checklist">${checklistHtml}</div>
+      <div class="note-section">${noteHtml}</div>
+    `;
+    list.appendChild(card);
+  });
+
+  // Attach listeners
+  list.querySelectorAll(".check-row").forEach(btn=>{
+    btn.addEventListener("click", ()=> toggleItem(btn.dataset.day, btn.dataset.item));
+  });
+  list.querySelectorAll("[data-noteday]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const dKey = btn.dataset.noteday;
+      noteOpenFor = noteOpenFor === dKey ? null : dKey;
+      render();
+    });
+  });
+  list.querySelectorAll("[data-setnote]").forEach(btn=>{
+    btn.addEventListener("click", ()=> setNote(btn.dataset.setnote, btn.dataset.reason));
+  });
+}
+
+document.getElementById("prevWeek").addEventListener("click", ()=>{
+  weekStart.setDate(weekStart.getDate()-7); render();
+});
+document.getElementById("nextWeek").addEventListener("click", ()=>{
+  weekStart.setDate(weekStart.getDate()+7); render();
+});
+
+// Settings modal
+const overlay = document.getElementById("modalOverlay");
+document.getElementById("settingsBtn").addEventListener("click", ()=>{
+  scheduleDraft = JSON.parse(JSON.stringify(schedule));
+  renderModal();
+  overlay.classList.add("open");
+});
+document.getElementById("modalClose").addEventListener("click", ()=> overlay.classList.remove("open"));
+overlay.addEventListener("click", (e)=>{ if(e.target===overlay) overlay.classList.remove("open"); });
+document.getElementById("modalSave").addEventListener("click", ()=>{
+  schedule = scheduleDraft;
+  saveSchedule();
+  overlay.classList.remove("open");
+  render();
+});
+
+function renderModal(){
+  const container = document.getElementById("modalDays");
+  container.innerHTML = "";
+  DAY_NAMES.forEach((name, dow)=>{
+    const row = document.createElement("div");
+    row.className = "modal-day-row";
+    const tags = (scheduleDraft[dow] || []);
+    row.innerHTML = `
+      <div class="modal-day-name">${name}</div>
+      <div class="modal-tags-edit" data-dow="${dow}">
+        ${tags.map((t,idx)=>`
+          <span class="modal-tag">${t}
+            <button class="modal-tag-remove" data-dow="${dow}" data-idx="${idx}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#1D2233" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </span>`).join("")}
+        <input class="modal-input" placeholder="+ add" data-dowinput="${dow}" />
+      </div>
+    `;
+    container.appendChild(row);
+  });
+  container.querySelectorAll(".modal-tag-remove").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const dow = btn.dataset.dow, idx = parseInt(btn.dataset.idx);
+      scheduleDraft[dow].splice(idx,1);
+      renderModal();
+    });
+  });
+  container.querySelectorAll("[data-dowinput]").forEach(input=>{
+    input.addEventListener("keydown", (e)=>{
+      if (e.key === "Enter" && input.value.trim()){
+        const dow = input.dataset.dowinput;
+        scheduleDraft[dow] = scheduleDraft[dow] || [];
+        scheduleDraft[dow].push(input.value.trim());
+        renderModal();
+      }
+    });
+  });
+}
+
+render();
+
+// Install banner — show if not already installed
+if (window.matchMedia('(display-mode: browser)').matches) {
+  document.getElementById("installBanner").classList.add("show");
+}
+
+// Register service worker for offline use
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
